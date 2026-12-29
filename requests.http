@@ -1,0 +1,62 @@
+@baseUrl = http://localhost:8080/api/reservations
+
+### Lista wszystkich rezerwacji (200)
+GET {{baseUrl}}
+
+### Utworzenie rezerwacji (201)
+POST {{baseUrl}}
+Content-Type: application/json
+
+{
+  "roomName": "Room A",
+  "reservedBy": "Test User A",
+  "startTime": "2027-01-15T10:00:00",
+  "endTime": "2027-01-15T11:00:00"
+}
+
+> {% client.global.set("reservationId", response.body.id); %}
+
+### Pobranie utworzonej rezerwacji (200)
+GET {{baseUrl}}/{{reservationId}}
+
+### Lista wybranej sali (200)
+GET {{baseUrl}}?roomName=Room%20A
+
+### Konflikt aktywnej rezerwacji (409)
+POST {{baseUrl}}
+Content-Type: application/json
+
+{
+  "roomName": "Room A",
+  "reservedBy": "Test User B",
+  "startTime": "2027-01-15T10:30:00",
+  "endTime": "2027-01-15T11:30:00"
+}
+
+### Nieprawidłowy przedział czasu (400)
+POST {{baseUrl}}
+Content-Type: application/json
+
+{
+  "roomName": "Room A",
+  "reservedBy": "Test User B",
+  "startTime": "2027-01-15T11:00:00",
+  "endTime": "2027-01-15T10:00:00"
+}
+
+### Anulowanie (200)
+PATCH {{baseUrl}}/{{reservationId}}/cancel
+
+### Ponowna rezerwacja tego samego terminu po anulowaniu (201)
+POST {{baseUrl}}
+Content-Type: application/json
+
+{
+  "roomName": "Room A",
+  "reservedBy": "Test User B",
+  "startTime": "2027-01-15T10:00:00",
+  "endTime": "2027-01-15T11:00:00"
+}
+
+### Nieistniejąca rezerwacja (404, o ile ID nie istnieje)
+GET {{baseUrl}}/999999999
